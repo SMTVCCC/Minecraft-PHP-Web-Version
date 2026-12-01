@@ -1,0 +1,16 @@
+{
+  "name": "minecraft-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "基于 PHP + WebGL2 的我的世界网页版，支持模组、联机与服务器管理",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "php": ">=8.0"
+  },
+  "scripts": {
+    "start": "php -S 0.0.0.0:8080 -t public public/router.php",
+    "ws": "php bin/wsserver.php",
+    "check": "php -l public/index.php && php -l server/bootstrap.php && php -l server/db.php && php -l server/helpers.php && php -l server/api.php && php -l server/pack.php && php -l server/views/layout.php && php -l bin/wsserver.php"
+  }
+}

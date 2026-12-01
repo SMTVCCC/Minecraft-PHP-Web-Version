@@ -1,0 +1,12 @@
+{
+  "id": "lucky-block",
+  "name": "幸运方块",
+  "version": "1.0.0",
+  "type": "mod",
+  "apiVersion": "1",
+  "description": "新增可合成的幸运方块，挖掘后随机获得资源；输入 /lucky 可获得一组幸运方块。",
+  "author": "Minecraft Web 官方",
+  "main": "main.js",
+  "dependencies": [],
+  "conflicts": []
+}

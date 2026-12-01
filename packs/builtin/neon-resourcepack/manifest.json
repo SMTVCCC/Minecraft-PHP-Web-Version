@@ -1,0 +1,12 @@
+{
+  "id": "neon-resourcepack",
+  "name": "霓虹材质包",
+  "version": "1.0.0",
+  "type": "resourcepack",
+  "apiVersion": "1",
+  "description": "把石头、草方块、木板、水与矿石替换为高对比度霓虹风格材质。",
+  "author": "Minecraft Web 官方",
+  "main": "main.js",
+  "dependencies": [],
+  "conflicts": []
+}

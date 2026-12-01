@@ -1,0 +1,12 @@
+{
+  "id": "aurora-shader",
+  "name": "极光光影",
+  "version": "1.0.0",
+  "type": "shaderpack",
+  "apiVersion": "1",
+  "description": "为画面叠加极光色调、轻微饱和与色相偏移，营造偏冷的夜间氛围。",
+  "author": "Minecraft Web 官方",
+  "main": "main.js",
+  "dependencies": [],
+  "conflicts": []
+}
