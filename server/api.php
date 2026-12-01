@@ -31,7 +31,7 @@ function api_dispatch(string $method, string $path): bool
             'time' => time(),
             'rooms' => $rooms,
             'players' => $players,
-            'features' => ['relay', 'websocket', 'p2p', 'mods', 'resourcepacks', 'shaderpacks'],
+            'features' => ['relay', 'websocket', 'mods', 'resourcepacks', 'shaderpacks'],
         ]);
     }
 

@@ -4,6 +4,38 @@
  */
 declare(strict_types=1);
 
+const DB_SCHEMA_VERSION = 1;
+
+/**
+ * 每次读取后立即关闭游标。
+ * SQLite 在同一连接上仍持有未结束的 SELECT 游标时，后续写入可能返回
+ * SQLITE_BUSY_SNAPSHOT（表现为 database is locked），高并发下会导致
+ * 登录、收藏、上传等写请求随机失败。统一在语句层关闭游标可根治。
+ */
+class McwebStatement extends PDOStatement
+{
+    public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed
+    {
+        $row = parent::fetch($mode, $cursorOrientation, $cursorOffset);
+        parent::closeCursor();
+        return $row;
+    }
+
+    public function fetchColumn(int $column = 0): mixed
+    {
+        $value = parent::fetchColumn($column);
+        parent::closeCursor();
+        return $value;
+    }
+
+    public function fetchAll(int $mode = PDO::FETCH_DEFAULT, mixed ...$args): array
+    {
+        $rows = parent::fetchAll($mode, ...$args);
+        parent::closeCursor();
+        return $rows;
+    }
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -14,13 +46,41 @@ function db(): PDO
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_TIMEOUT => 8,
+        PDO::ATTR_STATEMENT_CLASS => [McwebStatement::class],
     ]);
-    $pdo->exec('PRAGMA journal_mode = WAL');
-    $pdo->exec('PRAGMA synchronous = NORMAL');
     $pdo->exec('PRAGMA busy_timeout = 8000');
+    $pdo->exec('PRAGMA synchronous = NORMAL');
     $pdo->exec('PRAGMA foreign_keys = ON');
-    db_migrate($pdo);
-    db_sync_builtin_mods($pdo);
+
+    // WAL 是持久属性，已有连接不应反复切换日志模式（避免并发请求互相抢写锁）。
+    $mode = strtolower((string)$pdo->query('PRAGMA journal_mode')->fetchColumn());
+    if ($mode !== 'wal') {
+        try {
+            $pdo->exec('PRAGMA journal_mode = WAL');
+        } catch (Throwable $e) {
+            // 另一个进程正在初始化时可能短暂占用，后续请求会再次尝试。
+        }
+    }
+
+    // 建表与内置数据只在版本落后时执行一次，避免每个 HTTP 请求都做写操作。
+    if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < DB_SCHEMA_VERSION) {
+        $lock = @fopen(STORAGE_DIR . '/.init.lock', 'c');
+        $locked = $lock ? @flock($lock, LOCK_EX) : false;
+        try {
+            if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < DB_SCHEMA_VERSION) {
+                db_migrate($pdo);
+                db_sync_builtin_mods($pdo);
+                $pdo->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
+            }
+        } finally {
+            if ($locked && $lock) {
+                flock($lock, LOCK_UN);
+            }
+            if ($lock) {
+                fclose($lock);
+            }
+        }
+    }
     return $pdo;
 }
 
@@ -128,7 +188,7 @@ SQL);
         $ins->execute([
             '官方推荐服务器',
             'self',
-            '当前站点内置服务器，支持房间中转、WebSocket 加速与 P2P 直连。',
+            '当前站点内置服务器，支持 HTTP 房间中转与 WebSocket 低延迟加速。',
             '官方',
             time(),
         ]);

@@ -45,7 +45,7 @@ export class Api {
         method,
         headers,
         body: payload,
-        credentials: 'include',
+        credentials: 'same-origin',
         signal: ctrl.signal,
         cache: 'no-store',
       });

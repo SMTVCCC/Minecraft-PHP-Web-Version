@@ -97,6 +97,14 @@ export class Game {
     this.player.spawn = [...spawn];
     this.applyInitialBlocks();
     await this.preloadChunks(onProgress);
+    if (!this.worldData?.player?.pos && !this.isMultiplayer) {
+      const safe = this.world.findSafeSpawn(spawn);
+      if (safe && (safe[0] !== spawn[0] || safe[2] !== spawn[2])) {
+        this.player.pos = [...safe];
+        this.player.spawn = [...safe];
+      }
+      this.world.clearSpawnGlade(this.player.pos[0], this.player.pos[2]);
+    }
     onProgress(0.85, '加载模组事件…');
     this.bindTransport();
     this.bindInput();
@@ -428,7 +436,7 @@ export class Game {
     if (this.player.dead && !this.deathShown) {
       this.deathShown = true;
       this.mining = false;
-      this.hooks.onDeath?.(this.deathCause || '未知');
+      this.onDeath(this.deathCause || '未知');
     }
     if (!this.player.dead) this.deathShown = false;
   }
@@ -746,13 +754,17 @@ export class Game {
   }
 
   onDeath(cause) {
+    if (this.deathShown && this.paused) return;
     this.deathCause = cause;
+    this.deathShown = true;
+    this.paused = true;
     this.exitPointerLock();
     this.hooks.onDeath?.(cause);
   }
 
   respawn() {
     this.player.respawn();
+    this.deathShown = false;
     this.hooks.onRespawn?.();
     this.requestPointerLock();
     this.resume();

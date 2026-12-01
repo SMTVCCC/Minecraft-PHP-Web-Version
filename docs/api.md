@@ -34,7 +34,7 @@ X-Auth-Token: <token>
   "protocol": 1,
   "rooms": 3,
   "players": 5,
-  "features": ["relay", "websocket", "p2p", "mods", "resourcepacks", "shaderpacks"]
+  "features": ["relay", "websocket", "mods", "resourcepacks", "shaderpacks"]
 }
 ```
 

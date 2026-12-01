@@ -15,10 +15,16 @@
   font-weight: 400 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'NotoEmoji';
+  src: url('../fonts/noto-emoji-subset.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
 
 :root {
-  --font-pixel: 'PressStart', 'Pixelify', ui-monospace, monospace;
-  --font-body: 'Pixelify', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-pixel: 'PressStart', 'Pixelify', 'NotoEmoji', ui-monospace, monospace;
+  --font-body: 'Pixelify', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'NotoEmoji', system-ui, sans-serif;
   --bg-deep: #070b10;
   --panel: rgba(12, 17, 23, 0.9);
   --panel-solid: #141b23;

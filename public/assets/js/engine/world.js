@@ -368,19 +368,96 @@ export class World {
 
   findSpawn() {
     if (this.spawnPoint) return this.spawnPoint;
-    for (let r = 0; r < 40; r++) {
-      for (let a = 0; a < 8; a++) {
-        const x = Math.round(Math.cos((a / 8) * Math.PI * 2) * r * 4);
-        const z = Math.round(Math.sin((a / 8) * Math.PI * 2) * r * 4);
-        const col = this.sampler.column(x, z);
-        if ((col.biome === 'plains' || col.biome === 'forest') && col.height > SEA_LEVEL + 1) {
-          this.spawnPoint = [x + 0.5, col.height + 1.2, z + 0.5];
-          return this.spawnPoint;
+    for (const biome of ['plains', 'hills', 'desert', 'snow', 'forest']) {
+      for (let r = 0; r < 40; r++) {
+        for (let a = 0; a < 8; a++) {
+          const x = Math.round(Math.cos((a / 8) * Math.PI * 2) * r * 4);
+          const z = Math.round(Math.sin((a / 8) * Math.PI * 2) * r * 4);
+          const col = this.sampler.column(x, z);
+          if (col.biome === biome && col.height > SEA_LEVEL + 1) {
+            this.spawnPoint = [x + 0.5, col.height + 1.2, z + 0.5];
+            return this.spawnPoint;
+          }
         }
       }
     }
     this.spawnPoint = [0.5, this.topSolidY(0, 0) + 2, 0.5];
     return this.spawnPoint;
+  }
+
+  /**
+   * 在出生点附近寻找一处 3×3 无树干、头顶无树冠的站立点，
+   * 避免玩家出生在树里，面向树干。
+   */
+  findSafeSpawn(origin) {
+    const base = origin || this.findSpawn();
+    const bx = Math.floor(base[0]);
+    const bz = Math.floor(base[2]);
+    const blocking = (id) => {
+      if (id <= 0) return false;
+      const b = this.registry.blocks[id];
+      return !!(b && (b.flags & 1) && (b.flags & 4) === 0 && (b.flags & 8) === 0);
+    };
+    for (let r = 0; r <= 12; r++) {
+      let best = null;
+      let bestScore = Infinity;
+      for (let dx = -r; dx <= r; dx++) {
+        for (let dz = -r; dz <= r; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          const x = bx + dx;
+          const z = bz + dz;
+          const col = this.sampler.column(x, z);
+          if (!['plains', 'hills', 'desert', 'snow', 'forest'].includes(col.biome)) continue;
+          if (col.height <= SEA_LEVEL + 1) continue;
+          const gy = col.height;
+          if (!blocking(this.getBlock(x, gy, z))) continue;
+          let clear = true;
+          for (let ox = -1; ox <= 1 && clear; ox++) {
+            for (let oz = -1; oz <= 1 && clear; oz++) {
+              for (let oy = 1; oy <= 2; oy++) {
+                if (blocking(this.getBlock(x + ox, gy + oy, z + oz))) { clear = false; break; }
+              }
+            }
+          }
+          // 头顶需要能看到天空，避免出生在树冠下
+          for (let oy = 3; oy <= 9 && clear; oy++) {
+            if (blocking(this.getBlock(x, gy + oy, z))) clear = false;
+          }
+          if (!clear) continue;
+          const score = dx * dx + dz * dz;
+          if (score < bestScore) {
+            bestScore = score;
+            best = [x + 0.5, gy + 1.05, z + 0.5];
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return [...base];
+  }
+
+  /**
+   * 清理出生点附近的树干与树冠，保证首屏视野开阔。
+   * 只移除原木与树叶，不破坏地表。
+   */
+  clearSpawnGlade(x, z, radius = 4, height = 9) {
+    const cx = Math.floor(x);
+    const cz = Math.floor(z);
+    for (let dx = -radius; dx <= radius; dx++) {
+      for (let dz = -radius; dz <= radius; dz++) {
+        const wx = cx + dx;
+        const wz = cz + dz;
+        const gy = this.sampler.column(wx, wz).height;
+        for (let oy = 1; oy <= height; oy++) {
+          const id = this.getBlock(wx, gy + oy, wz);
+          if (id <= 0) continue;
+          const b = this.registry.blocks[id];
+          if (b && (b.name === 'log' || b.name === 'leaves')) {
+            this.setBlock(wx, gy + oy, wz, 'air');
+          }
+        }
+      }
+    }
   }
 
   /* ---------------- 存档 ---------------- */
