@@ -1,0 +1,10 @@
+{
+  "id": "lucky-block",
+  "name": "幸运方块 Lucky Block",
+  "version": "1.0.0",
+  "type": "mod",
+  "apiVersion": 1,
+  "author": "Minecraft Web 官方",
+  "description": "新增可合成的幸运方块，破坏后随机获得奖励或触发小小惊喜。附带 /lucky 指令。",
+  "main": "main.js"
+}

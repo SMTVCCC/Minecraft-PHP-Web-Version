@@ -1,0 +1,10 @@
+{
+  "id": "neon-resourcepack",
+  "name": "霓虹材质包 Neon",
+  "version": "1.0.0",
+  "type": "resourcepack",
+  "apiVersion": 1,
+  "author": "Minecraft Web 官方",
+  "description": "高对比霓虹风格材质：石头、草方块、泥土、木板与圆石换上冷色调发光质感。",
+  "main": "main.js"
+}

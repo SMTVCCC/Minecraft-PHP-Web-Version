@@ -1,0 +1,12 @@
+{
+  "name": "minecraft-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minecraft Web - PHP + WebGL2 的网页版《我的世界》",
+  "type": "module",
+  "scripts": {
+    "start": "php -S 0.0.0.0:8000 -t public public/router.php",
+    "ws": "php bin/wsserver.php 0.0.0.0 8081",
+    "check": "node --check public/assets/js/main.js"
+  }
+}
