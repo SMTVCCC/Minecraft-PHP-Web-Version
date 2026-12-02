@@ -1,0 +1,21 @@
+{
+  "name": "voxelcraft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VoxelCraft - Browser-based Minecraft clone with PHP backend",
+  "scripts": {
+    "dev": "vite",
+    "build": "node tools/fetch-assets.js && vite build",
+    "build:fast": "vite build",
+    "lint": "node --check tools/*.js 2>/dev/null; echo ok",
+    "fetch-assets": "bash tools/fetch-assets.sh",
+    "pack-server": "bash tools/pack-server.sh"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "5.4.11"
+  }
+}

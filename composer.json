@@ -1,0 +1,32 @@
+{
+  "name": "voxelcraft/server",
+  "description": "VoxelCraft PHP backend - HTTP API + WebSocket relay",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo_sqlite": "*",
+    "ext-json": "*",
+    "cboden/ratchet": "0.5.*"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "config": {
+    "policy": {
+      "advisories": {
+        "block": false
+      }
+    },
+    "sort-packages": true
+  },
+  "autoload": {
+    "psr-4": {
+      "VoxelCraft\\Api\\": "api/"
+    }
+  },
+  "scripts": {
+    "ws": "php bin/ws-server.php",
+    "init-db": "php bin/init-db.php",
+    "smoke": "php bin/smoke-test.php"
+  }
+}

@@ -1,0 +1,61 @@
+# VoxelCraft CI
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - name: Verify bundle
+        run: |
+          test -f dist/assets/bundle.js
+          ls -lh dist/assets/bundle.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle
+          path: dist/assets/bundle.js
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          extensions: pdo_sqlite
+      - run: composer install --no-dev --no-interaction
+      - run: php bin/init-db.php
+      - name: Smoke test (HTTP)
+        run: |
+          php -S 127.0.0.1:8080 -t public &
+          sleep 1
+          php bin/smoke-test.php
+          kill %1 2>/dev/null || true
+
+  pack:
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: pdo_sqlite }
+      - run: npm ci && npm run build && composer install --no-dev --no-interaction
+      - run: bash tools/pack-server.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-pack
+          path: server-pack/*.tar.gz

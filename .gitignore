@@ -1,0 +1,26 @@
+# build toolchain
+node_modules/
+vendor/
+
+# build output
+dist/
+public/assets/bundle.js
+public/assets/assets/
+
+# runtime data
+data/db.sqlite
+data/db.sqlite-journal
+data/worlds/
+data/uploads/
+data/mods/*
+!data/mods/sample-magic/
+
+# server pack
+server-pack/*.tar.gz
+
+# IDE
+.vscode/
+.idea/
+
+# logs
+*.log

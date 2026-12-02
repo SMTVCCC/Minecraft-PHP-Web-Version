@@ -1,0 +1,76 @@
+{
+  "side": 4,
+  "mode": "individual",
+  "tileMap": {
+    "bedrock": {
+      "tx": 0,
+      "ty": 0,
+      "file": "textures/tiles/bedrock.png"
+    },
+    "brick": {
+      "tx": 1,
+      "ty": 0,
+      "file": "textures/tiles/brick.png"
+    },
+    "cobblestone": {
+      "tx": 2,
+      "ty": 0,
+      "file": "textures/tiles/cobblestone.png"
+    },
+    "dirt": {
+      "tx": 3,
+      "ty": 0,
+      "file": "textures/tiles/dirt.png"
+    },
+    "glass": {
+      "tx": 0,
+      "ty": 1,
+      "file": "textures/tiles/glass.png"
+    },
+    "grass_side": {
+      "tx": 1,
+      "ty": 1,
+      "file": "textures/tiles/grass_side.png"
+    },
+    "grass_top": {
+      "tx": 2,
+      "ty": 1,
+      "file": "textures/tiles/grass_top.png"
+    },
+    "leaves": {
+      "tx": 3,
+      "ty": 1,
+      "file": "textures/tiles/leaves.png"
+    },
+    "planks": {
+      "tx": 0,
+      "ty": 2,
+      "file": "textures/tiles/planks.png"
+    },
+    "sand": {
+      "tx": 1,
+      "ty": 2,
+      "file": "textures/tiles/sand.png"
+    },
+    "snow": {
+      "tx": 2,
+      "ty": 2,
+      "file": "textures/tiles/snow.png"
+    },
+    "stone": {
+      "tx": 3,
+      "ty": 2,
+      "file": "textures/tiles/stone.png"
+    },
+    "wood": {
+      "tx": 0,
+      "ty": 3,
+      "file": "textures/tiles/wood.png"
+    },
+    "wood_top": {
+      "tx": 1,
+      "ty": 3,
+      "file": "textures/tiles/wood_top.png"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "sample.magic",
+  "name": "Magic Blocks",
+  "version": "0.1.0",
+  "minEngine": "1.0.0",
+  "description": "Sample mod: adds a glowing magic glass block and a wand item.",
+  "author": "VoxelCraft",
+  "license": "MIT",
+  "textures": {
+    "baseDir": "textures"
+  },
+  "blocks": [
+    {
+      "id": "magic_glass",
+      "name": "Magic Glass",
+      "tex": "glass",
+      "solid": false,
+      "blocks": false,
+      "trans": true,
+      "light": 0.6,
+      "hard": 0.3,
+      "tool": null,
+      "sound": "glass"
+    },
+    {
+      "id": "magic_bricks",
+      "name": "Magic Bricks",
+      "tex": "brick",
+      "solid": true,
+      "blocks": true,
+      "trans": false,
+      "light": 0,
+      "hard": 1.5,
+      "tool": "pickaxe",
+      "sound": "stone"
+    }
+  ],
+  "items": [
+    {
+      "id": "magic_wand",
+      "name": "Magic Wand",
+      "tex": "magic_glass",
+      "stackMax": 1,
+      "use": { "type": "spell", "spell": "fireball" }
+    }
+  ],
+  "entities": [
+    {
+      "id": "magic_bat",
+      "name": "Magic Bat",
+      "type": "mob",
+      "model": { "scale": [0.4, 0.4, 0.8] },
+      "ai": "wander",
+      "drop": [{ "item": "magic_glass", "count": [0, 2] }]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "magic_glass_recipe",
+      "output": { "id": "magic_glass", "count": 2 },
+      "input": [{ "id": "glass", "count": 1 }, { "id": "brick", "count": 1 }]
+    }
+  ],
+  "hooks": [
+    { "name": "onBlockPlaced", "target": "magic_glass", "callback": "hooks.onGlassPlaced" }
+  ]
+}
